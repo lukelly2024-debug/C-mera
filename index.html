@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Elite Executor - Auto Launch</title>
+    <style>
+        :root {
+            --cor-neon: #00ff00;
+            --cor-bg: rgba(5, 5, 5, 0.98);
+            --raio-hs: 45px;
+        }
+
+        body {
+            margin: 0;
+            background: transparent !important;
+            height: 100vh; width: 100vw;
+            overflow: hidden;
+            font-family: 'Consolas', monospace;
+            color: var(--cor-neon);
+        }
+
+        /* CAMADA TÉCNICA */
+        #master-layer {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 1;
+        }
+
+        /* FUNÇÕES VISUAIS */
+        .hs-aura {
+            position: absolute; top: 50%; left: 50%;
+            width: var(--raio-hs); height: var(--raio-hs);
+            border: 2px solid var(--cor-neon); border-radius: 50%;
+            transform: translate(-50%, -50%); display: none;
+            box-shadow: 0 0 20px var(--cor-neon), inset 0 0 15px var(--cor-neon);
+            animation: pulse 0.6s infinite alternate;
+        }
+
+        .esp-grid {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; display: none;
+        }
+        .line { position: absolute; background: var(--cor-neon); opacity: 0.2; box-shadow: 0 0 8px var(--cor-neon); }
+        .v-line { left: 50%; width: 1px; height: 100%; }
+        .h-line { top: 50%; height: 1px; width: 100%; }
+
+        .dot {
+            position: absolute; top: 50%; left: 50%;
+            width: 5px; height: 5px; background: var(--cor-neon);
+            border-radius: 50%; transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px var(--cor-neon); display: none;
+        }
+
+        /* PAINEL */
+        .painel {
+            position: absolute; left: 20px; top: 20px;
+            background: var(--cor-bg); padding: 20px;
+            border: 1px solid #222; border-left: 5px solid var(--cor-neon);
+            width: 250px; z-index: 9999;
+            box-shadow: 10px 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .header { font-size: 14px; font-weight: bold; margin-bottom: 15px; letter-spacing: 2px; text-shadow: 0 0 5px var(--cor-neon); }
+
+        .btn-launch {
+            width: 100%; padding: 15px; background: var(--cor-neon); border: none;
+            color: #000; font-weight: bold; cursor: pointer; margin-bottom: 15px;
+            text-transform: uppercase; transition: 0.2s;
+            clip-path: polygon(5% 0%, 100% 0%, 95% 100%, 0% 100%);
+        }
+
+        .option { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 11px; cursor: pointer; }
+        .status-led { width: 10px; height: 10px; background: #222; border-radius: 50%; transition: 0.3s; }
+        .status-led.on { background: var(--cor-neon); box-shadow: 0 0 10px var(--cor-neon); }
+
+        label { font-size: 9px; color: #555; display: block; margin-top: 15px; }
+        input[type="range"] { width: 100%; accent-color: var(--cor-neon); }
+
+        .footer { font-size: 8px; color: #444; margin-top: 20px; text-align: center; border-top: 1px solid #111; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="master-layer">
+        <div class="esp-grid" id="visESP"><div class="line v-line"></div><div class="line h-line"></div></div>
+        <div class="hs-aura" id="visHS"></div>
+        <div class="dot" id="visDot"></div>
+    </div>
+
+    <div class="painel" id="menu">
+        <div class="header">SYSTEM_BOOT.EXE</div>
+        
+        <button class="btn-launch" onclick="launchAndInject()">Abrir Jogo & Injetar</button>
+        
+        <div class="option" onclick="toggle('visHS', 'ledHS')">
+            <span>HS 100% AURA</span>
+            <div class="status-led" id="ledHS"></div>
+        </div>
+        
+        <div class="option" onclick="toggle('visESP', 'ledESP')">
+            <span>ESP RADAR SCAN</span>
+            <div class="status-led" id="ledESP"></div>
+        </div>
+
+        <div class="option" onclick="toggle('visDot', 'ledDot')">
+            <span>AIM DOT LASER</span>
+            <div class="status-led" id="ledDot"></div>
+        </div>
+
+        <label>DIÂMETRO DA ZONA HS</label>
+        <input type="range" id="inRaio" min="20" max="200" value="45">
+
+        <div class="footer">
+            BYPASS STATUS: ACTIVE<br>
+            [H] OCULTAR | [F11] FULLSCREEN
+        </div>
+    </div>
+
+    <script>
+        function launchAndInject() {
+            // 1. Ativa todas as funções visuais instantaneamente
+            toggle('visHS', 'ledHS', true);
+            toggle('visESP', 'ledESP', true);
+            toggle('visDot', 'ledDot', true);
+
+            // 2. Feedback visual no botão
+            const btn = document.querySelector('.btn-launch');
+            btn.innerText = "JOGO INICIADO!";
+            btn.style.background = "#111";
+            btn.style.color = "var(--cor-neon)";
+            btn.style.border = "1px solid var(--cor-neon)";
+
+            // 3. Abre o jogo (Exemplo: protocolo Steam para o jogo, ou site do jogo)
+            // Substitui 'ID_DO_JOGO' pelo ID real ou link do executável
+            window.location.href = "steam://rungameid/ID_DO_JOGO"; 
+            
+            // Se for jogo de navegador, usa:
+            // window.open("https://link-do-jogo.com", "_blank");
+        }
+
+        function toggle(id, ledId, forceOn = false) {
+            const el = document.getElementById(id);
+            const led = document.getElementById(ledId);
+            const turnOn = forceOn || el.style.display === 'none' || el.style.display === '';
+            
+            el.style.display = turnOn ? 'block' : 'none';
+            if(led) led.classList.toggle('on', turnOn);
+        }
+
+        document.getElementById('inRaio').oninput = (e) => {
+            document.documentElement.style.setProperty('--raio-hs', e.target.value + 'px');
+        };
+
+        window.onkeydown = (e) => {
+            if (e.key.toLowerCase() === 'h') {
+                const m = document.getElementById('menu');
+                m.style.display = m.style.display === 'none' ? 'block' : 'none';
+            }
+        };
+
+        @keyframes pulse {
+            from { opacity: 0.5; transform: translate(-50%, -50%) scale(0.95); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+        }
+    </script>
+</body>
+</html>
